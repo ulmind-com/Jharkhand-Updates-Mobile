@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Vibration, View, Text, ScrollView, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Dimensions, Platform } from 'react-native';
+import AdBannerCard from '../components/AdBannerCard';
 import axios from 'axios';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -241,6 +242,7 @@ export default function VendorShopScreen() {
             </View>
 
             <ScrollView contentContainerStyle={styles.scrollContent}>
+                <AdBannerCard />
 
                 {/* Cover Image */}
                 <TouchableOpacity
@@ -336,6 +338,7 @@ export default function VendorShopScreen() {
                     )}
                 </View>
 
+                <AdBannerCard />
             </ScrollView>
 
             {/* Floating Cart Button */}

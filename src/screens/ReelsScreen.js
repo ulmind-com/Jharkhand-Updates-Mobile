@@ -12,6 +12,7 @@ import { useLocation } from '../context/LocationContext';
 import { ThemeContext } from '../context/ThemeContext';
 import axios from 'axios';
 import { WebView } from 'react-native-webview';
+import AdBannerCard from '../components/AdBannerCard';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const BASE_URL = 'https://api.jharkhandbiharupdates.com/api/v1';
@@ -173,7 +174,26 @@ export default function ReelsScreen() {
     };
 
     // ─── Render a single Reel ─────────────────────────────────────────────────
+    // Insert a full-screen ad slide after every 3 reels
+    const reelsWithAds = React.useMemo(() => {
+        const out = [];
+        reels.forEach((r, i) => {
+            out.push(r);
+            if ((i + 1) % 3 === 0) out.push({ id: 'reelad_' + i, _type: 'ad' });
+        });
+        return out;
+    }, [reels]);
+
     const renderReel = ({ item, index }) => {
+        // Ad slide between reels (every 3 reels) — full screen, not stacked
+        if (item._type === 'ad') {
+            return (
+                <View style={[styles.reelContainer, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' }]}>
+                    <Text style={{ color: '#9ca3af', fontSize: 12, letterSpacing: 1, marginBottom: 14 }}>ADVERTISEMENT</Text>
+                    <AdBannerCard size="LARGE" />
+                </View>
+            );
+        }
         const isActive = index === currentIndex && isFocused;
 
         return (
@@ -448,7 +468,7 @@ export default function ReelsScreen() {
 
             <FlatList
                 ref={flatListRef}
-                data={reels}
+                data={reelsWithAds}
                 renderItem={renderReel}
                 keyExtractor={(item, index) => item.id + '_' + index}
                 pagingEnabled

@@ -7,6 +7,7 @@ import Toast from 'react-native-toast-message';
 import axios from 'axios';
 import { ThemeContext } from '../context/ThemeContext';
 import * as Haptics from 'expo-haptics';
+import AdBannerCard from '../components/AdBannerCard';
 
 export default function EmailServiceScreen() {
     const navigation = useNavigation();
@@ -171,6 +172,9 @@ export default function EmailServiceScreen() {
                         <Text style={[styles.infoText, { color: colors.textDim, marginTop: 10 }]}>• If there is any information you think we should included in our daily newsletters that we currently don't, then we would love to hear about it. You can email us at support@jharkhandbiharupdates.com with your suggestions.</Text>
                     </View>
                 </View>
+
+                {/* bottom ad — away from the subscribe form */}
+                <AdBannerCard />
 
             </ScrollView>
 
