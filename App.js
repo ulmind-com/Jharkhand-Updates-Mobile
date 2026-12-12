@@ -19,6 +19,7 @@ import StateNewsDetailsScreen from './src/screens/StateNewsDetailsScreen';
 import CreateCommunityPostScreen from './src/screens/CreateCommunityPostScreen';
 import CreateJobPostScreen from './src/screens/CreateJobPostScreen';
 import UserProfileScreen from './src/screens/UserProfileScreen';
+import ContactScreen from './src/screens/ContactScreen';
 import CreateEventPostScreen from './src/screens/CreateEventPostScreen';
 import CreatePropertyListingScreen from './src/screens/CreatePropertyListingScreen';
 import CreateStateNewsScreen from './src/screens/CreateStateNewsScreen';
@@ -188,6 +189,7 @@ export default function App() {
               <Stack.Screen name="CreatePromotion" component={CreatePromotionScreen} />
               <Stack.Screen name="AiChat" component={AiChatScreen} />
               <Stack.Screen name="NewsArticle" component={NewsArticleScreen} />
+              <Stack.Screen name="Contact" component={ContactScreen} />
               <Stack.Screen name="Reels" component={ReelsScreen} />
             </Stack.Navigator>
           </NavigationContainer>

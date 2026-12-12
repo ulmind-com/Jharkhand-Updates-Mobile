@@ -63,6 +63,14 @@ export default function MoreSidebar({ visible, onClose }) {
                             <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
                         </TouchableOpacity>
 
+                        <TouchableOpacity style={styles.menuItem} onPress={() => handleNavigate('Contact')}>
+                            <View style={[styles.iconBox, { backgroundColor: '#e0f2fe' }]}>
+                                <Ionicons name="call" size={20} color="#0284c7" />
+                            </View>
+                            <Text style={styles.menuText}>Contact Us</Text>
+                            <Ionicons name="chevron-forward" size={18} color="#9ca3af" />
+                        </TouchableOpacity>
+
 
                     </View>
                 </MotiView>

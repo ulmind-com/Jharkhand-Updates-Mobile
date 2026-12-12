@@ -395,6 +395,14 @@ export default function UserProfileScreen() {
                         <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
                     </TouchableOpacity>
 
+                    <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Contact')}>
+                        <View style={[styles.menuIconBox, { backgroundColor: '#e0f2fe' }]}>
+                            <Ionicons name="call" size={20} color="#0284c7" />
+                        </View>
+                        <Text style={styles.menuText}>Contact Us & About</Text>
+                        <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+                    </TouchableOpacity>
+
                     {profile?.role === 'ADMIN' && (
                         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('AdminDashboard')}>
                             <View style={[styles.menuIconBox, { backgroundColor: '#fef3c7' }]}>
