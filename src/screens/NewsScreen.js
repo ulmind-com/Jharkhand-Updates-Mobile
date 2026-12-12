@@ -406,18 +406,14 @@ export default function NewsScreen() {
                     _type: item.isExternal ? 'rss_news' : 'news',
                 }));
 
-                // Inject property ads only into non-RSS items flow
-                const finalItems = injectBatch(
-                    mergedItems.filter(i => i._type === 'news'),
-                    propPoolRef.current
-                );
-                // Insert RSS items back at their sorted positions
-                const rssItems = mergedItems.filter(i => i._type === 'rss_news');
-                const combined = [...finalItems, ...rssItems].sort((a, b) => {
+                // Sort ALL content (RSS + admin news) by date FIRST, then inject an ad
+                // after EVERY card — so RSS news also gets banners, not just admin posts.
+                const sortedContent = [...mergedItems].sort((a, b) => {
                     const dateA = a.publishedAt || a.createdAt || '';
                     const dateB = b.publishedAt || b.createdAt || '';
                     return new Date(dateB) - new Date(dateA);
                 });
+                const combined = injectBatch(sortedContent, propPoolRef.current);
 
                 if (append) {
                     setFeed(prev => {
