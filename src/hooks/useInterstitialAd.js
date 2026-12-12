@@ -9,8 +9,8 @@ import { Platform } from 'react-native';
 import { InterstitialAd, AdEventType } from 'react-native-google-mobile-ads';
 import { AdUnitIds } from '../config/admob';
 
-// Show interstitial every 2 minutes (120 seconds) — aggressive but not spammy
-const MIN_INTERVAL_MS = 2 * 60 * 1000;
+// Show interstitial every 75 seconds — aggressive but policy-safe
+const MIN_INTERVAL_MS = 75 * 1000; // 75s — aggressive-but-safe (was 120s)
 
 // Track globally so it works across screens
 let _lastShownAt = 0;

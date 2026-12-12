@@ -13,6 +13,7 @@ import { ThemeContext } from '../context/ThemeContext';
 import axios from 'axios';
 import { WebView } from 'react-native-webview';
 import AdBannerCard from '../components/AdBannerCard';
+import useInterstitialAd from '../hooks/useInterstitialAd';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const BASE_URL = 'https://api.jharkhandbiharupdates.com/api/v1';
@@ -34,6 +35,8 @@ export default function ReelsScreen() {
     const flatListRef = useRef(null);
     const videoRefs = useRef({});
     const webViewRefs = useRef({});
+    const { showInterstitial } = useInterstitialAd();
+    useEffect(() => { const t = setTimeout(() => showInterstitial(), 1500); return () => clearTimeout(t); }, []);
 
     // ─── Fetch Reels ──────────────────────────────────────────────────────────
     const fetchReels = useCallback(async (pageNum = 0, isRefresh = false) => {

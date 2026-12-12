@@ -11,6 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ThemeContext } from '../context/ThemeContext';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AdBannerCard from '../components/AdBannerCard';
 import { cricketFetch, BASE_URL, filterAndSortMatches } from '../services/CricketApi';
 import {
     fetchFootballLive, fetchFootballUpcoming, fetchFootballRecent, fetchFootballMatch,
@@ -1107,6 +1108,7 @@ export default function LiveSportsScreen() {
                         <FlatList
                             data={fbMatches}
                             keyExtractor={item => String(item.id)}
+                            ItemSeparatorComponent={() => <AdBannerCard />}
                             renderItem={({ item }) => (
                                 <FootballMatchCard
                                     match={item}
@@ -1160,6 +1162,7 @@ export default function LiveSportsScreen() {
                         <FlatList
                             data={matches}
                             keyExtractor={(item) => item.id}
+                            ItemSeparatorComponent={() => <AdBannerCard />}
                             contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
                             showsVerticalScrollIndicator={false}
                             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchMatches(matchFilter, true)} colors={['#059669']} tintColor={isDarkMode ? '#059669' : undefined} />}
