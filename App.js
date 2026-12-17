@@ -61,6 +61,17 @@ import mobileAds from 'react-native-google-mobile-ads';
 const Stack = createNativeStackNavigator();
 export const navigationRef = createNavigationContainerRef();
 
+// Deep links: https://jharkhandupdates.com/shop/<slug> opens the shop in-app (Home stays underneath so back works).
+const linking = {
+  prefixes: ['https://jharkhandupdates.com', 'jharkhand://'],
+  config: {
+    initialRouteName: 'Home',
+    screens: {
+      VendorShop: 'shop/:vendorSlug',
+    },
+  },
+};
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     Outfit_400Regular,
@@ -147,7 +158,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
         <LocationProvider>
-          <NavigationContainer ref={navigationRef}>
+          <NavigationContainer ref={navigationRef} linking={linking}>
             <StatusBar style="auto" />
             <Stack.Navigator screenOptions={{ headerShown: false }}>
               <Stack.Screen name="Home" component={HomeScreen} />

@@ -102,12 +102,18 @@ export default function VendorShopScreen() {
 
     const handleShare = async () => {
         if (!vendor) return;
+        // Same URL as the website's shop page: opens the app if installed (Android App Link), else the website.
+        const shopUrl = `https://jharkhandupdates.com/shop/${vendor.vendorSlug || slug}`;
+        const lines = [`🛍️ ${vendor.shopName}`];
+        if (vendor.shopAddress) lines.push(`📍 ${vendor.shopAddress}`);
+        if (vendor.shopDescription) {
+            const d = vendor.shopDescription.trim();
+            lines.push('', d.length > 120 ? d.slice(0, 117).trimEnd() + '...' : d);
+        }
+        lines.push('', 'Shop online on Jharkhand Updates 👇', shopUrl);
         try {
-            await Share.share({
-                message: `Check out ${vendor.shopName} on Jharkhand Updates!`,
-                url: `https://jharkhandbiharupdates.com/shop/${slug}`,
-                title: vendor.shopName
-            });
+            // Android ignores Share's `url` field, so the link lives inside `message` to stay clickable.
+            await Share.share({ message: lines.join('\n'), title: vendor.shopName });
         } catch (error) {
             console.error("Share error:", error);
         }
