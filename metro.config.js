@@ -6,6 +6,7 @@ const config = getDefaultConfig(__dirname);
 // Native-only packages replaced with no-op stubs when bundling for web.
 const WEB_STUBS = {
     'react-native-google-mobile-ads': path.resolve(__dirname, 'shims/react-native-google-mobile-ads.web.js'),
+    'react-native-onesignal': path.resolve(__dirname, 'shims/react-native-onesignal.web.js'),
 };
 
 const upstreamResolve = config.resolver.resolveRequest;
