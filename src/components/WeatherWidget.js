@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Platform, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import * as SecureStore from 'expo-secure-store';
@@ -22,6 +22,7 @@ export default function WeatherWidget() {
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState(null);
     const [currentTime, setCurrentTime] = useState("");
+    const openForecast = () => navigation.navigate('Weather');
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -229,7 +230,7 @@ export default function WeatherWidget() {
                 animate={{ opacity: 1, scale: 1 }}
                 style={styles.container}
             >
-                <View style={styles.headerRow}>
+                <TouchableOpacity activeOpacity={0.85} onPress={openForecast} style={styles.headerRow}>
                     <View style={{ flex: 1, paddingRight: 15 }}>
                         <Text style={styles.greeting} numberOfLines={1}>Hello {userName}!</Text>
                         <Text style={styles.subtext} numberOfLines={2}>Welcome to Jharkhand Updates</Text>
@@ -240,8 +241,9 @@ export default function WeatherWidget() {
                             <Text style={styles.dayText}>Current Time</Text>
                             <Text style={[styles.tempLarge, { fontSize: 16 }]}>{currentTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
                         </View>
-                    </View>
+                        <Ionicons name="chevron-forward" size={16} color="#A7F3D0" style={{ marginLeft: 6 }} />
                 </View>
+                </TouchableOpacity>
             </MotiView>
         );
     }
@@ -253,7 +255,7 @@ export default function WeatherWidget() {
             transition={{ type: 'timing', duration: 500 }}
             style={styles.container}
         >
-            <View style={styles.headerRow}>
+            <TouchableOpacity activeOpacity={0.85} onPress={openForecast} style={styles.headerRow}>
                 <View style={{ flex: 1, paddingRight: 15 }}>
                     <Text style={styles.greeting} numberOfLines={1}>Hello {userName}!</Text>
                     <Text style={styles.subtext} numberOfLines={2}>Looks like a {weather?.condition?.toLowerCase() || 'cloudy'} one today</Text>
@@ -268,8 +270,9 @@ export default function WeatherWidget() {
                         <Text style={styles.dayText}>Today</Text>
                         <Text style={styles.tempLarge}>{weather?.temp || '--'}°C</Text>
                     </View>
+                    <Ionicons name="chevron-forward" size={16} color="#A7F3D0" style={{ marginLeft: 6 }} />
                 </View>
-            </View>
+            </TouchableOpacity>
         </MotiView>
     );
 }
