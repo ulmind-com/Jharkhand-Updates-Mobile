@@ -54,6 +54,10 @@ import AiChatScreen from './src/screens/AiChatScreen';
 import NewsArticleScreen from './src/screens/NewsArticleScreen';
 import AdminPropertyDetailsScreen from './src/screens/AdminPropertyDetailsScreen';
 import AdminPropertyLeadsScreen from './src/screens/AdminPropertyLeadsScreen';
+import CampaignScreen from './src/screens/CampaignScreen';
+import AdminCampaignsScreen from './src/screens/AdminCampaignsScreen';
+import AdminCampaignEditScreen from './src/screens/AdminCampaignEditScreen';
+import AdminCampaignEntriesScreen from './src/screens/AdminCampaignEntriesScreen';
 import VendorDashboardScreen from './src/screens/VendorDashboardScreen';
 import { LocationProvider } from './src/context/LocationContext';
 import { ThemeProvider } from './src/context/ThemeContext';
@@ -203,6 +207,10 @@ export default function App() {
               <Stack.Screen name="AdminProperties" component={AdminPropertiesScreen} />
               <Stack.Screen name="AdminPropertyDetails" component={AdminPropertyDetailsScreen} />
               <Stack.Screen name="AdminPropertyLeads" component={AdminPropertyLeadsScreen} />
+              <Stack.Screen name="Campaign" component={CampaignScreen} />
+              <Stack.Screen name="AdminCampaigns" component={AdminCampaignsScreen} />
+              <Stack.Screen name="AdminCampaignEdit" component={AdminCampaignEditScreen} options={{ presentation: 'modal' }} />
+              <Stack.Screen name="AdminCampaignEntries" component={AdminCampaignEntriesScreen} />
               <Stack.Screen name="VendorDashboard" component={VendorDashboardScreen} />
               <Stack.Screen name="CreateCommunityPost" component={CreateCommunityPostScreen} />
               <Stack.Screen name="CreateJobPost" component={CreateJobPostScreen} />

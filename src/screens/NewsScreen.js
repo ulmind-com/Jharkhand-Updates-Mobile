@@ -8,6 +8,7 @@ import Toast from 'react-native-toast-message';
 import { View as MotiView } from 'moti';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NewsSkeleton } from '../components/Skeletons';
+import CampaignPopup from '../components/campaign/CampaignPopup';
 import TopHeader from '../components/TopHeader';
 import WeatherWidget from '../components/WeatherWidget';
 import { useLocation } from '../context/LocationContext';
@@ -521,6 +522,7 @@ export default function NewsScreen() {
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
             <TopHeader />
+            <CampaignPopup />
             {loading && !loadingMore ? (
                 <View style={styles.listContent}>
                     {/* ✅ Show immediately — no refresh needed */}

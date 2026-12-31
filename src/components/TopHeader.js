@@ -9,6 +9,7 @@ import axios from 'axios';
 
 import { useLocation } from '../context/LocationContext';
 import { ThemeContext } from '../context/ThemeContext';
+import GiftBadge from './campaign/GiftBadge';
 
 const ALL_STATES = ['Jharkhand', 'Bihar', 'West Bengal'];
 
@@ -117,6 +118,7 @@ export default function TopHeader({ showBackButton = false, title = null }) {
             </View>
 
             <View style={styles.rightSection}>
+                <GiftBadge />
                 {isLoggedIn && (
                     <TouchableOpacity style={styles.iconButton} onPress={() => {
                         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -212,7 +214,7 @@ const getStyles = (colors, isDarkMode) => StyleSheet.create({
     rightSection: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: 8,
     },
     iconButton: {
         width: 36,

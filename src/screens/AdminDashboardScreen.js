@@ -48,6 +48,13 @@ export default function AdminDashboardScreen() {
 
     const adminOptions = [
         {
+            title: "Campaigns & Lucky Draws",
+            icon: "gift",
+            color: "#0F766E",
+            bg: "#CCFBF1",
+            route: "AdminCampaigns"
+        },
+        {
             title: "Pending Approvals",
             icon: "time",
             color: "#f59e0b", // Amber
