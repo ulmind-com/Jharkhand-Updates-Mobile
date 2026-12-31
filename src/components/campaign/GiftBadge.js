@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { View as MotiView } from 'moti';
-import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
+import LottieView from 'lottie-react-native';
 import { fetchLiveCampaigns, onCampaignsChanged } from '../../services/campaignApi';
 
-const LottieView = Platform.OS !== 'web' ? require('lottie-react-native').default : null;
 const GIFT = require('../../../assets/lottie/Gift Reward Animation.json');
 
 /**
@@ -42,17 +41,7 @@ export default function GiftBadge() {
             <TouchableOpacity onPress={open} activeOpacity={0.85} style={styles.pill}
                 accessibilityRole="button" accessibilityLabel={`${campaign.badgeLabel || 'Win'}: ${campaign.title}`}>
                 <View style={styles.giftBox}>
-                    {LottieView ? (
-                        <LottieView source={GIFT} autoPlay loop style={styles.lottie} resizeMode="cover" />
-                    ) : (
-                        <MotiView
-                            from={{ rotate: '-10deg' }}
-                            animate={{ rotate: '10deg' }}
-                            transition={{ type: 'timing', duration: 500, loop: true }}
-                        >
-                            <Ionicons name="gift" size={20} color="#fff" />
-                        </MotiView>
-                    )}
+                    <LottieView source={GIFT} autoPlay loop style={styles.lottie} resizeMode="cover" />
                 </View>
                 <View style={styles.texts}>
                     <Text style={styles.win}>WIN 🎁</Text>
