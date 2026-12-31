@@ -7,6 +7,9 @@ import { NavigationContainer, createNavigationContainerRef } from '@react-naviga
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
+import { Hind_400Regular, Hind_600SemiBold } from '@expo-google-fonts/hind';
+import { Mukta_400Regular, Mukta_700Bold } from '@expo-google-fonts/mukta';
+import { NotoSerifDevanagari_400Regular, NotoSerifDevanagari_700Bold } from '@expo-google-fonts/noto-serif-devanagari';
 import { Audio } from 'expo-av';
 import HomeScreen from './src/screens/HomeScreen';
 import LoginScreen from './src/screens/LoginScreen';
@@ -68,6 +71,7 @@ const linking = {
     initialRouteName: 'Home',
     screens: {
       VendorShop: 'shop/:vendorSlug',
+      StateNewsDetails: 'statenews/details/:newsId',
     },
   },
 };
@@ -78,6 +82,13 @@ export default function App() {
     Outfit_500Medium,
     Outfit_600SemiBold,
     Outfit_700Bold,
+    // Article reading fonts (Devanagari + Latin) offered in the news editor
+    Hind_400Regular,
+    Hind_600SemiBold,
+    Mukta_400Regular,
+    Mukta_700Bold,
+    NotoSerifDevanagari_400Regular,
+    NotoSerifDevanagari_700Bold,
   });
   const [showSplash, setShowSplash] = useState(true);
 

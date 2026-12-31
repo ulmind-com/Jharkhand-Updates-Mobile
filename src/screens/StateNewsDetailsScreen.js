@@ -9,6 +9,8 @@ import Toast from 'react-native-toast-message';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { View as MotiView } from 'moti';
 import ImageViewing from '../components/ImageViewer';
+import NewsBlocksRenderer from '../components/news/NewsBlocksRenderer';
+import { parseBlocks, fontFor } from '../components/news/newsContent';
 import { DetailSkeleton } from '../components/Skeletons';
 import { ThemeContext } from '../context/ThemeContext';
 import { Audio } from 'expo-av';
@@ -232,6 +234,7 @@ export default function StateNewsDetailsScreen() {
     const [imageRatio, setImageRatio] = useState(null);
     const [isImageViewVisible, setIsImageViewVisible] = useState(false);
     const [currentImage, setCurrentImage] = useState(0);
+    const [inlineImage, setInlineImage] = useState(null); // image tapped inside a rich article
     const detailCarouselRef = useRef(null);
     const [featuredProperty, setFeaturedProperty] = useState(null);
 
@@ -500,7 +503,7 @@ export default function StateNewsDetailsScreen() {
                         transition={{ type: 'timing', duration: 400 }}
                     >
                         {/* ① Title — always first */}
-                        <Text style={styles.newsTitle}>{news.title.replace(/<[^>]*>?/gm, "")}</Text>
+                        <Text style={[styles.newsTitle, news.contentBlocks ? { fontFamily: fontFor(news.fontStyle).bold } : null]}>{news.title.replace(/<[^>]*>?/gm, "")}</Text>
 
                         {/* ② Media */}
                         <View style={styles.mediaContainer}>
@@ -643,6 +646,26 @@ export default function StateNewsDetailsScreen() {
                                 );
                             };
 
+                            // RICH ARTICLE (block editor): full article with an ad + property card after every 2nd paragraph
+                            const richBlocks = parseBlocks(news.contentBlocks);
+                            if (richBlocks) {
+                                return (
+                                    <NewsBlocksRenderer
+                                        blocks={richBlocks}
+                                        fontStyle={news.fontStyle}
+                                        colors={colors}
+                                        isDarkMode={isDarkMode}
+                                        onImagePress={(uri) => setInlineImage(uri)}
+                                        renderAfterParagraph={(n) => (n % 2 === 0 ? (
+                                            <View style={{ marginBottom: 16 }}>
+                                                <AdBannerCard />
+                                                {renderPropAd(n / 2 - 1)}
+                                            </View>
+                                        ) : null)}
+                                    />
+                                );
+                            }
+
                             if (!seeMore) {
                                 // COLLAPSED: first chunk (15 lines) + first ad + 5 lines of next chunk + See More
                                 return (
@@ -762,6 +785,12 @@ export default function StateNewsDetailsScreen() {
                     imageIndex={currentImage}
                     visible={isImageViewVisible}
                     onRequestClose={() => setIsImageViewVisible(false)}
+                />
+                <ImageViewing
+                    images={inlineImage ? [{ uri: inlineImage }] : []}
+                    imageIndex={0}
+                    visible={!!inlineImage}
+                    onRequestClose={() => setInlineImage(null)}
                 />
             </KeyboardAvoidingView>
         </SafeAreaView>

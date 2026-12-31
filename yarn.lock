@@ -840,6 +840,21 @@
   resolved "https://registry.yarnpkg.com/@emotion/memoize/-/memoize-0.7.4.tgz#19bf0f5af19149111c40d98bb0cf82119f5d9eeb"
   integrity sha512-Ja/Vfqe3HpuzRsG1oBtWTHk2PGZ7GR+2Vz5iYGelAw8dx32K0y7PjVuxK6z1nMpZOqAFsRUPCkK1YjJ56qJlgw==
 
+"@expo-google-fonts/hind@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/hind/-/hind-0.4.1.tgz#a56f6d5347f8fbfe8846ec333517b64128714fb8"
+  integrity sha512-AfWRUD8GM9c4J7vU0t9I7aCEbBAJJYffbC8tUgHkj+KSRpDvXYeWUS+3PkZXy/sAuyO1KhCuhNa+A1Bkf1ZnXA==
+
+"@expo-google-fonts/mukta@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/mukta/-/mukta-0.4.1.tgz#1622dbd84687599df2a278fd5a978a6ecb7632d9"
+  integrity sha512-4DmGZ/ZWycvHzfLrR80c/1EIU4VWULxUxg/KHTxkywrtv8WMMBvvUW6BPiOybBCcllfKLkIwih98wcZsX+r4jA==
+
+"@expo-google-fonts/noto-serif-devanagari@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/noto-serif-devanagari/-/noto-serif-devanagari-0.4.1.tgz#eaf689954e65364020a98205e6a1f303e69dae59"
+  integrity sha512-ScMKTrS6iQ7Wx2pYhU5cQOgrRUThCngyBxaAsrmM84SfHIfJabnTb9xJ9wz85Skycd/r1+8zSj544KjXvqGt3w==
+
 "@expo-google-fonts/outfit@^0.4.3":
   version "0.4.3"
   resolved "https://registry.yarnpkg.com/@expo-google-fonts/outfit/-/outfit-0.4.3.tgz#aa513893f064c3345b694cb6df0ac5cf9e427ee7"

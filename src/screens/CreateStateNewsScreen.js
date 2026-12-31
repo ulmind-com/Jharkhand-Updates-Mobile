@@ -13,6 +13,14 @@ import * as SecureStore from 'expo-secure-store';
 import Toast from 'react-native-toast-message';
 import axios from 'axios';
 import { MotiView } from 'moti';
+import { Modal } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NewsBlockEditor, { newBlockId } from '../components/news/NewsBlockEditor';
+import NewsBlocksRenderer from '../components/news/NewsBlocksRenderer';
+import { cleanBlocks, blocksToPlainText, fontFor } from '../components/news/newsContent';
+
+const DRAFT_KEY = 'state_news_draft_v1';
+const PREVIEW_COLORS = { text: '#111827', textDim: '#6b7280', primary: '#059669' };
 
 const BASE_URL = 'https://api.jharkhandbiharupdates.com/api/v1';
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
@@ -22,7 +30,10 @@ export default function CreateStateNewsScreen() {
     const navigation = useNavigation();
     const [step, setStep] = useState(0); // 0 = Images, 1 = Details
     const [title, setTitle] = useState('');
-    const [content, setContent] = useState('');
+    const [blocks, setBlocks] = useState([{ id: newBlockId(), type: 'paragraph', text: '' }]);
+    const [fontStyle, setFontStyle] = useState('default');
+    const [showPreview, setShowPreview] = useState(false);
+    const draftReady = useRef(false);
     const [stateName, setStateName] = useState('');
     const [images, setImages] = useState([]);
     const [videoFile, setVideoFile] = useState(null); // For reel uploads
@@ -39,6 +50,43 @@ export default function CreateStateNewsScreen() {
             }
         })();
     }, []);
+
+    // ── Draft: offer to restore, then autosave (uploaded images/embeds are kept; cover images are not) ──
+    useEffect(() => {
+        (async () => {
+            try {
+                const raw = await AsyncStorage.getItem(DRAFT_KEY);
+                const d = raw ? JSON.parse(raw) : null;
+                const hasText = d && (d.title || (d.blocks || []).some((b) => (b.text || '').trim() || b.url));
+                if (!hasText) { draftReady.current = true; return; }
+                Alert.alert('Continue your draft?', d.title ? `“${d.title}”` : 'You have an unfinished article.', [
+                    { text: 'Discard', style: 'destructive', onPress: () => { AsyncStorage.removeItem(DRAFT_KEY); draftReady.current = true; } },
+                    {
+                        text: 'Restore', onPress: () => {
+                            setTitle(d.title || '');
+                            setStateName(d.stateName || '');
+                            setFontStyle(d.fontStyle || 'default');
+                            if (d.blocks?.length) setBlocks(d.blocks);
+                            draftReady.current = true;
+                        },
+                    },
+                ]);
+            } catch {
+                draftReady.current = true;
+            }
+        })();
+    }, []);
+
+    useEffect(() => {
+        if (!draftReady.current) return;
+        const t = setTimeout(() => {
+            const keep = blocks.filter((b) => !b.uploading).map(({ localUri, uploading, ...b }) => b);
+            AsyncStorage.setItem(DRAFT_KEY, JSON.stringify({ title, stateName, fontStyle, blocks: keep })).catch(() => {});
+        }, 800);
+        return () => clearTimeout(t);
+    }, [title, stateName, fontStyle, blocks]);
+
+    const getToken = () => (Platform.OS === 'web' ? Promise.resolve(localStorage.getItem('accessToken')) : SecureStore.getItemAsync('accessToken'));
 
     useEffect(() => {
         Animated.spring(progressAnim, {
@@ -149,9 +197,16 @@ export default function CreateStateNewsScreen() {
             Toast.show({ type: 'error', text1: 'Select State', text2: 'Please select a state.' });
             return;
         }
-        if (!content.trim() && !videoFile) {
-            Toast.show({ type: 'error', text1: 'Missing Content', text2: 'Please write the news article content.' });
-            return;
+        const cleaned = cleanBlocks(blocks);
+        if (!videoFile) {
+            if (blocks.some((b) => b.uploading)) {
+                Toast.show({ type: 'info', text1: 'Image still uploading', text2: 'Please wait a moment and publish again.' });
+                return;
+            }
+            if (!cleaned.some((b) => b.type === 'paragraph')) {
+                Toast.show({ type: 'error', text1: 'Missing Content', text2: 'Please write at least one paragraph.' });
+                return;
+            }
         }
 
         setLoading(true);
@@ -177,14 +232,30 @@ export default function CreateStateNewsScreen() {
             } else {
                 // IMAGES → goes to NEWS API (existing flow, untouched)
                 const formData = new FormData();
-                formData.append("news", JSON.stringify({ title: title.trim(), content: content.trim(), stateName }));
-                images.forEach(img => formData.append("images", { uri: img.uri, type: img.type, name: img.name }));
+                formData.append("news", JSON.stringify({
+                    title: title.trim(),
+                    content: blocksToPlainText(cleaned),
+                    stateName,
+                    fontStyle,
+                    contentBlocks: JSON.stringify(cleaned),
+                    inlineImagePublicIds: blocks.filter((b) => b.type === 'image' && b.publicId).map((b) => b.publicId),
+                }));
+                for (const img of images) {
+                    if (Platform.OS === 'web') {
+                        // Browsers need a real Blob; the {uri,type,name} shape only works in the native FormData
+                        const blob = await (await fetch(img.uri)).blob();
+                        formData.append("images", blob, img.name || `news_${Date.now()}.jpg`);
+                    } else {
+                        formData.append("images", { uri: img.uri, type: img.type, name: img.name });
+                    }
+                }
 
                 const res = await axios.post(`${BASE_URL}/state-news`, formData, {
                     headers: { "Content-Type": "multipart/form-data", Authorization: `Bearer ${token}` },
                 });
 
                 if (res.data.success) {
+                    AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
                     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                     Toast.show({ type: 'success', text1: '🎉 Published!', text2: 'News is now live on the feed.' });
                     setTimeout(() => navigation.navigate('Main', { screen: 'State News' }), 1200);
@@ -342,9 +413,10 @@ export default function CreateStateNewsScreen() {
 
                 {/* Title */}
                 <View style={styles.fieldGroup}>
-                    <Text style={styles.fieldLabel}>Headline *</Text>
+                    <Text style={styles.fieldLabel}>Main Headline *</Text>
                     <TextInput
-                        style={styles.fieldInput}
+                        style={[styles.fieldInput, styles.headlineInput, { fontFamily: fontFor(fontStyle).bold }]}
+                        multiline
                         placeholder="Write a compelling headline..."
                         placeholderTextColor="#9ca3af"
                         value={title}
@@ -372,19 +444,22 @@ export default function CreateStateNewsScreen() {
                     </View>
                 </View>
 
-                {/* Content */}
-                <View style={styles.fieldGroup}>
-                    <Text style={styles.fieldLabel}>Article Content *</Text>
-                    <TextInput
-                        style={[styles.fieldInput, styles.textArea]}
-                        placeholder="Write the full news article here..."
-                        placeholderTextColor="#9ca3af"
-                        value={content}
-                        onChangeText={setContent}
-                        multiline
-                        textAlignVertical="top"
-                    />
-                </View>
+                {/* Rich article body */}
+                {!videoFile && (
+                    <View style={styles.fieldGroup}>
+                        <NewsBlockEditor
+                            blocks={blocks}
+                            setBlocks={setBlocks}
+                            fontStyle={fontStyle}
+                            setFontStyle={setFontStyle}
+                            getToken={getToken}
+                        />
+                        <TouchableOpacity style={styles.previewBtn} onPress={() => setShowPreview(true)} activeOpacity={0.8}>
+                            <Ionicons name="eye-outline" size={18} color="#047857" />
+                            <Text style={styles.previewBtnText}>Preview article</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
 
                 <TouchableOpacity
                     style={[styles.publishBtn, loading && { opacity: 0.7 }]}
@@ -404,8 +479,36 @@ export default function CreateStateNewsScreen() {
         </KeyboardAvoidingView>
     );
 
+    const renderPreview = () => {
+        const previewBlocks = cleanBlocks(blocks);
+        return (
+            <Modal visible={showPreview} animationType="slide" onRequestClose={() => setShowPreview(false)}>
+                <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top']}>
+                    <View style={styles.header}>
+                        <TouchableOpacity onPress={() => setShowPreview(false)} style={styles.headerBtn}>
+                            <Ionicons name="close" size={26} color="#1f2937" />
+                        </TouchableOpacity>
+                        <Text style={styles.headerTitle}>Preview</Text>
+                        <View style={{ width: 60 }} />
+                    </View>
+                    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+                        {images[0] ? <Image source={{ uri: images[0].uri }} style={styles.previewCover} /> : null}
+                        <Text style={[styles.previewTitle, { fontFamily: fontFor(fontStyle).bold }]}>{title || 'Your headline'}</Text>
+                        <NewsBlocksRenderer
+                            blocks={previewBlocks.length ? previewBlocks : [{ type: 'paragraph', text: 'Your article will appear here.' }]}
+                            fontStyle={fontStyle}
+                            colors={PREVIEW_COLORS}
+                            isDarkMode={false}
+                        />
+                    </ScrollView>
+                </SafeAreaView>
+            </Modal>
+        );
+    };
+
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
+            {renderPreview()}
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={goBack} style={styles.headerBtn}>
@@ -507,6 +610,11 @@ const styles = StyleSheet.create({
     fieldLabel: { fontSize: 14, fontFamily: 'Outfit_600SemiBold', color: '#374151', marginBottom: 8 },
     fieldInput: { backgroundColor: '#f9fafb', borderWidth: 1.5, borderColor: '#d1d5db', borderRadius: 12, padding: 14, fontSize: 16, fontFamily: 'Outfit_400Regular', color: '#1f2937' },
     textArea: { height: 180, textAlignVertical: 'top' },
+    headlineInput: { fontSize: 20, lineHeight: 28, minHeight: 60, textAlignVertical: 'top' },
+    previewBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 13, borderRadius: 14, borderWidth: 1.5, borderColor: '#a7f3d0', backgroundColor: '#f0fdf4' },
+    previewBtnText: { fontSize: 15, fontFamily: 'Outfit_700Bold', color: '#047857' },
+    previewCover: { width: '100%', aspectRatio: 16 / 10, borderRadius: 16, marginBottom: 16, backgroundColor: '#e5e7eb' },
+    previewTitle: { fontSize: 25, lineHeight: 35, color: '#111827', marginBottom: 16 },
     chipRow: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
     chip: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 30, borderWidth: 1.5, borderColor: '#d1d5db', backgroundColor: '#f9fafb' },
     chipActive: { backgroundColor: '#047857', borderColor: '#047857' },
